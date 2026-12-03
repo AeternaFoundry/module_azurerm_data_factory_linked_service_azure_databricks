@@ -77,10 +77,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_linked_service_azure_databricks : (
+        !can(regex("^[-.+?/<>*%&:\\\\]+$", v.name))
+      )
+    ])
+    error_message = "any of '-' '.', '+', '?', '/', '<', '>', '*', '%', '&', ':', '\\', are not allowed"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_linked_service_azure_databricks : (
         v.access_token == null || (length(v.access_token) > 0)
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_linked_service_azure_databricks : (
+        v.key_vault_password == null || (!can(regex("^[-.+?/<>*%&:\\\\]+$", v.key_vault_password.linked_service_name)))
+      )
+    ])
+    error_message = "any of '-' '.', '+', '?', '/', '<', '>', '*', '%', '&', ':', '\\', are not allowed"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_linked_service_azure_databricks : (
+        v.key_vault_password == null || (!can(regex("^[-.+?/<>*%&:\\\\]+$", v.key_vault_password.secret_name)))
+      )
+    ])
+    error_message = "any of '-' '.', '+', '?', '/', '<', '>', '*', '%', '&', ':', '\\', are not allowed"
   }
   validation {
     condition = alltrue([
@@ -194,6 +218,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
